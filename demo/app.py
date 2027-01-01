@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import html
 import os
+import threading
 import time
 import warnings
 from pathlib import Path
@@ -17,15 +18,55 @@ import torch
 import torch.nn as nn
 from transformers import AutoConfig, AutoModel, AutoTokenizer
 
+try:
+    import spaces  # ZeroGPU di Hugging Face Spaces; tidak ada saat jalan lokal
+except ImportError:
+    spaces = None
+
+
+def _gpu(fn):
+    """Jalankan fn dengan GPU ZeroGPU kalau tersedia, kalau tidak jalan biasa."""
+    return spaces.GPU(fn) if spaces is not None else fn
+
 warnings.filterwarnings("ignore")
-os.environ.setdefault("HF_HUB_OFFLINE", "1")
-os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")
 
 DEMO_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = DEMO_DIR.parent
 ASSETS_DIR = DEMO_DIR / "assets"
 CKPT_DIR = PROJECT_DIR / "checkpoints"
+
+# Repo model tempat 10 checkpoint .pt disimpan (repo Space gratis cuma boleh
+# 1 GB, jadi checkpoint tidak ikut di repo Space). Kalau checkpoint belum ada
+# di lokal (mis. saat Space pertama kali jalan), unduh dulu dari repo ini.
+CKPT_REPO_ID = "Rathallah/ABSA-Shopee-Fashion-Checkpoints"
+EXPECTED_CKPTS = [
+    f"{tag}_fold{i}_best.pt"
+    for tag in ("indobert", "indoberttweet")
+    for i in range(5)
+]
+
+
+def ensure_checkpoints() -> None:
+    missing = [n for n in EXPECTED_CKPTS if not (CKPT_DIR / n).is_file()]
+    if not missing:
+        return
+    print(f"[ABSA] Checkpoint belum lengkap ({len(missing)} hilang), mengunduh dari {CKPT_REPO_ID} ...")
+    from huggingface_hub import snapshot_download
+
+    snapshot_download(repo_id=CKPT_REPO_ID, local_dir=str(CKPT_DIR))
+    still_missing = [n for n in EXPECTED_CKPTS if not (CKPT_DIR / n).is_file()]
+    if still_missing:
+        raise FileNotFoundError(f"Checkpoint tetap hilang setelah unduh: {still_missing}")
+    print("[ABSA] Checkpoint lengkap.")
+
+
+ensure_checkpoints()
+
+# Baru sekarang paksa offline: tokenizer/config sudah lokal, dan checkpoint
+# sudah dipastikan ada di atas, jadi tidak ada lagi yang perlu diunduh.
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
 ASPECTS = ["kualitas", "bahan", "ukuran", "desain", "warna", "kenyamanan"]
 ASPECT_LABELS = {
@@ -94,15 +135,44 @@ class OfflineEnsembleEngine:
     """Memuat 3 model ensemble 5-fold secara lokal tanpa koneksi internet."""
 
     def __init__(self) -> None:
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        self.device_label = (
-            f"GPU: {torch.cuda.get_device_name(0)}" if torch.cuda.is_available() else "CPU"
-        )
+        # ZeroGPU: operasi CUDA apa pun di luar fungsi @spaces.GPU akan
+        # menembus emulasi dan error ("Low-level CUDA init reached").
+        # Jadi engine selalu dibangun di CPU; pindah ke GPU hanya lewat
+        # ensure_best_device() yang dipanggil di dalam fungsi ber-GPU.
+        self.device = torch.device("cpu")
+        self.device_label = "CPU"
         self.logreg_folds = self._load_logreg()
         self.ib_tok, self.ib_model, self.ib_states = self._load_transformer("indobert", "indobert_meta")
         self.tw_tok, self.tw_model, self.tw_states = self._load_transformer(
             "indoberttweet", "indoberttweet_meta"
         )
+
+    def ensure_best_device(self) -> torch.device:
+        """Pindah model ke device terbaik yang sedang tersedia.
+
+        Di ZeroGPU, CUDA baru ada di dalam fungsi berdekorator @spaces.GPU,
+        jadi device dicek ulang tiap prediksi, bukan cuma saat engine dimuat.
+        """
+        dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        if self.device != dev:
+            self.device = dev
+            self.device_label = (
+                f"GPU: {torch.cuda.get_device_name(0)}"
+                if dev.type == "cuda"
+                else "CPU"
+            )
+            self.ib_model.to(dev)
+            self.tw_model.to(dev)
+        return dev
+
+    def ensure_cpu(self) -> torch.device:
+        """Pindah model kembali ke CPU (untuk fallback kalau ZeroGPU gagal)."""
+        if self.device.type != "cpu":
+            self.device = torch.device("cpu")
+            self.device_label = "CPU"
+            self.ib_model.to(self.device)
+            self.tw_model.to(self.device)
+        return self.device
 
     def _load_logreg(self):
         joblib_path = ASSETS_DIR / "logreg_5fold.joblib"
@@ -110,7 +180,15 @@ class OfflineEnsembleEngine:
             raise FileNotFoundError(
                 f"File {joblib_path} belum ada. Jalankan 'python demo/prepare_offline_assets.py' dulu."
             )
-        return joblib.load(joblib_path)
+        folds = joblib.load(joblib_path)
+        # File ini dibuat dengan sklearn >=1.7 (tanpa atribut multi_class).
+        # Kalau runtime memakai sklearn lama yang masih membaca atribut itu,
+        # isi dulu supaya predict_proba tidak error.
+        for bundle in folds:
+            for clf in bundle["classifiers"].values():
+                if not hasattr(clf, "multi_class"):
+                    clf.multi_class = "multinomial"
+        return folds
 
     def _load_transformer(self, tag: str, meta_subdir: str):
         meta_dir = ASSETS_DIR / meta_subdir
@@ -157,7 +235,7 @@ class OfflineEnsembleEngine:
         for f, st in enumerate(states):
             model.load_state_dict({k: v.to(self.device, dtype=torch.float32) for k, v in st.items()})
             model.eval()
-            with torch.amp.autocast("cuda", enabled=torch.cuda.is_available()):
+            with torch.amp.autocast(self.device.type, enabled=(self.device.type == "cuda")):
                 logits = model(input_ids, attention_mask)
             fold_probs[f] = torch.softmax(logits.float(), dim=-1).cpu().numpy()[0]
         return fold_probs.mean(axis=0)
@@ -176,16 +254,19 @@ class OfflineEnsembleEngine:
 
 
 ENGINE: OfflineEnsembleEngine | None = None
+ENGINE_LOCK = threading.Lock()
 INIT_ERROR: str | None = None
 
 
 def get_engine() -> OfflineEnsembleEngine:
     global ENGINE, INIT_ERROR
     if ENGINE is None and INIT_ERROR is None:
-        try:
-            ENGINE = OfflineEnsembleEngine()
-        except Exception as exc:
-            INIT_ERROR = str(exc)
+        with ENGINE_LOCK:
+            if ENGINE is None and INIT_ERROR is None:
+                try:
+                    ENGINE = OfflineEnsembleEngine()
+                except Exception as exc:
+                    INIT_ERROR = str(exc)
     if INIT_ERROR is not None:
         raise RuntimeError(INIT_ERROR)
     assert ENGINE is not None
@@ -273,6 +354,7 @@ def render_model_card(
     """
 
 
+@_gpu
 def run_prediction(raw_text: str) -> str:
     if not raw_text or not raw_text.strip():
         return render_error_state(
@@ -281,6 +363,7 @@ def run_prediction(raw_text: str) -> str:
         )
     try:
         eng = get_engine()
+        eng.ensure_best_device()
         cleaned, moji_fixed, probs, latency_ms = eng.predict_all(raw_text)
     except Exception as exc:
         return render_error_state(
