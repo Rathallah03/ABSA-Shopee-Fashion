@@ -1,8 +1,8 @@
 # Demo Interaktif ABSA Ulasan Fesyen Shopee (3 Model Ensemble 5-Fold)
 
 Aplikasi demo offline ini membandingkan 3 model secara berdampingan pada 6 aspek produk (`kualitas`, `bahan`, `ukuran`, `desain`, `warna`, `kenyamanan`):
-1. **IndoBERTweet (Model Utama)**, 110,6 juta parameter, Ensemble 5-Fold (Gold Macro-F1: 0,7333)
-2. **IndoBERT (Pembanding)**, 124,5 juta parameter, Ensemble 5-Fold (Gold Macro-F1: 0,6965)
+1. **IndoBERTweet (Model Utama)**, 110,6 juta parameter, Ensemble 5-Fold (Gold Macro-F1: 0,7430)
+2. **IndoBERT (Pembanding)**, 124,5 juta parameter, Ensemble 5-Fold (Gold Macro-F1: 0,6983)
 3. **TF-IDF + Logistic Regression (Baseline)**, Ensemble 5-Fold (Gold Macro-F1: 0,6862)
 
 Seluruh inferensi berjalan 100% lokal dan offline menggunakan 10 checkpoint `fp16` di `../checkpoints/` serta aset offline di `demo/assets/`.
@@ -18,12 +18,18 @@ Pastikan struktur direktori proyek utuh:
 
 ## Cara Menjalankan
 
-### Di Linux (environment lokal yang sudah siap)
+### Versi Web Modern (Editorial Research · FastAPI + React) — Direkomendasikan
 ```bash
 cd "/home/rathaii/Downloads/Shopee Fashion Reviews"
-python demo/app.py
+/home/rathaii/AI/ai-env/bin/python demo/server.py
 ```
-*(Jika memakai `ai-env`, pastikan paket di `demo/requirements.txt` terpasang di environment tersebut.)*
+*(Seluruh aset frontend di `demo/web/dist/` dan font sudah dibundel lokal, sehingga tetap 100% offline dari 1 perintah.)*
+
+### Versi Gradio (Fallback)
+```bash
+cd "/home/rathaii/Downloads/Shopee Fashion Reviews"
+/home/rathaii/AI/ai-env/bin/python demo/app.py
+```
 
 ### Di Windows (PowerShell, RTX 3050)
 ```powershell
