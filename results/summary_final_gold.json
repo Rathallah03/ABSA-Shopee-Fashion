@@ -1,0 +1,143 @@
+{
+  "gpu": "Tesla T4",
+  "seed": 42,
+  "gold_eval": {
+    "logreg": {
+      "name": "TF-IDF + LogReg (Ensemble 5-Fold)",
+      "mean_macro_f1": 0.6862,
+      "mean_weighted_f1": 0.8548,
+      "total_errors": 293,
+      "per_aspect_macro_f1": {
+        "kualitas": 0.589,
+        "bahan": 0.6711,
+        "ukuran": 0.6701,
+        "desain": 0.7879,
+        "warna": 0.8041,
+        "kenyamanan": 0.5947
+      }
+    },
+    "indobert": {
+      "name": "IndoBERT 124,5M (Ensemble 5-Fold)",
+      "mean_macro_f1": 0.6983,
+      "mean_weighted_f1": 0.8552,
+      "total_errors": 300,
+      "per_aspect_macro_f1": {
+        "kualitas": 0.5513,
+        "bahan": 0.7312,
+        "ukuran": 0.7113,
+        "desain": 0.7577,
+        "warna": 0.8443,
+        "kenyamanan": 0.5942
+      }
+    },
+    "indoberttweet": {
+      "name": "IndoBERTweet 110,6M (Ensemble 5-Fold)",
+      "mean_macro_f1": 0.743,
+      "mean_weighted_f1": 0.864,
+      "total_errors": 281,
+      "per_aspect_macro_f1": {
+        "kualitas": 0.5691,
+        "bahan": 0.7354,
+        "ukuran": 0.7064,
+        "desain": 0.7779,
+        "warna": 0.8445,
+        "kenyamanan": 0.8246
+      }
+    },
+    "silver_v6": {
+      "name": "Benchmark Silver Labeler v6",
+      "mean_macro_f1": 0.7223,
+      "mean_weighted_f1": 0.8605,
+      "total_errors": 285,
+      "per_aspect_macro_f1": {
+        "kualitas": 0.5583,
+        "bahan": 0.7501,
+        "ukuran": 0.7044,
+        "desain": 0.6843,
+        "warna": 0.8578,
+        "kenyamanan": 0.7787
+      }
+    }
+  },
+  "paired_bootstrap": [
+    {
+      "Perbandingan (B vs A)": "IndoBERT vs LogReg",
+      "\u0394 Macro-F1": "+0.0122",
+      "95% Bootstrap CI": "[-0.0141, +0.0407]",
+      "p-value (2-sided)": 0.3532,
+      "Signifikan (\u03b1=0,05)": "TIDAK"
+    },
+    {
+      "Perbandingan (B vs A)": "IndoBERTweet vs LogReg",
+      "\u0394 Macro-F1": "+0.0568",
+      "95% Bootstrap CI": "[+0.0125, +0.0906]",
+      "p-value (2-sided)": 0.0104,
+      "Signifikan (\u03b1=0,05)": "YA"
+    },
+    {
+      "Perbandingan (B vs A)": "IndoBERT vs IndoBERTweet",
+      "\u0394 Macro-F1": "-0.0446",
+      "95% Bootstrap CI": "[-0.0755, +0.0019]",
+      "p-value (2-sided)": 0.0644,
+      "Signifikan (\u03b1=0,05)": "TIDAK"
+    },
+    {
+      "Perbandingan (B vs A)": "IndoBERT vs Silver v6",
+      "\u0394 Macro-F1": "-0.0239",
+      "95% Bootstrap CI": "[-0.0582, +0.0155]",
+      "p-value (2-sided)": 0.2272,
+      "Signifikan (\u03b1=0,05)": "TIDAK"
+    },
+    {
+      "Perbandingan (B vs A)": "IndoBERTweet vs Silver v6",
+      "\u0394 Macro-F1": "+0.0207",
+      "95% Bootstrap CI": "[-0.0211, +0.0574]",
+      "p-value (2-sided)": 0.3316,
+      "Signifikan (\u03b1=0,05)": "TIDAK"
+    },
+    {
+      "Perbandingan (B vs A)": "LogReg vs Silver v6",
+      "\u0394 Macro-F1": "-0.0361",
+      "95% Bootstrap CI": "[-0.0749, +0.0051]",
+      "p-value (2-sided)": 0.0838,
+      "Signifikan (\u03b1=0,05)": "TIDAK"
+    }
+  ],
+  "sliced_avg": {
+    "Aspek": "RATA-RATA",
+    "LogReg Terstruktur": 0.6961,
+    "LogReg Bebas": 0.5643,
+    "IndoBERT Terstruktur": 0.7109,
+    "IndoBERT Bebas": 0.5873,
+    "IndoBERTweet Terstruktur": 0.7557,
+    "IndoBERTweet Bebas": 0.5874,
+    "v6 Terstruktur": 0.753,
+    "v6 Bebas": 0.5777
+  },
+  "sensitivity_ragu": [
+    {
+      "Model": "LogReg",
+      "Semua 349 Gold": 0.6862,
+      "Tanpa 3 ragu=1 (346)": 0.6848,
+      "Delta": "-0.0014"
+    },
+    {
+      "Model": "IndoBERT",
+      "Semua 349 Gold": 0.6983,
+      "Tanpa 3 ragu=1 (346)": 0.6972,
+      "Delta": "-0.0012"
+    },
+    {
+      "Model": "IndoBERTweet",
+      "Semua 349 Gold": 0.743,
+      "Tanpa 3 ragu=1 (346)": 0.7423,
+      "Delta": "-0.0007"
+    },
+    {
+      "Model": "Silver v6",
+      "Semua 349 Gold": 0.7223,
+      "Tanpa 3 ragu=1 (346)": 0.7215,
+      "Delta": "-0.0007"
+    }
+  ]
+}
