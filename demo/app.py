@@ -304,13 +304,13 @@ def run_prediction(raw_text: str) -> str:
         [
             render_model_card(
                 "IndoBERTweet (110,6M)",
-                "Ensemble 5-Fold · Gold Macro-F1 0,7333 (p = 0,0184 vs LogReg)",
+                "Ensemble 5-Fold · Gold Macro-F1 0,7430 (p = 0,0104 vs LogReg)",
                 probs["indoberttweet"],
                 is_primary=True,
             ),
             render_model_card(
                 "IndoBERT (124,5M)",
-                "Ensemble 5-Fold · Gold Macro-F1 0,6965 · CV Silver 0,8596",
+                "Ensemble 5-Fold · Gold Macro-F1 0,6983 · CV Silver 0,8579",
                 probs["indobert"],
                 is_primary=False,
             ),
