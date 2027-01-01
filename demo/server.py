@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import sys
+import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Dict, List
@@ -108,9 +109,20 @@ class PredictRequest(BaseModel):
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    # Model dimuat malas (lazy) pada prediksi pertama, bukan saat startup,
-    # supaya server cepat siap dan Space tidak timeout saat unduh checkpoint.
-    print("Server siap. Model (3 ensemble 5-fold) dimuat pada prediksi pertama.")
+    # Model dimuat di thread latar saat startup (tidak memblokir server),
+    # supaya badge "Menghubungkan..." berubah sendiri begitu model siap,
+    # tanpa menunggu prediksi pertama. Server tetap cepat siap karena
+    # unduh checkpoint tidak menahan startup. Engine dibangun di CPU dulu
+    # (lihat OfflineEnsembleEngine), jadi aman di luar fungsi @spaces.GPU.
+    def _warmup() -> None:
+        try:
+            get_engine()
+            print("Warmup selesai: model siap.")
+        except Exception as exc:  # noqa: BLE001 — warmup gagal, prediksi pertama akan mencoba lagi
+            print(f"Warmup gagal (prediksi pertama akan mencoba lagi): {exc}")
+
+    threading.Thread(target=_warmup, daemon=True).start()
+    print("Server siap. Model (3 ensemble 5-fold) dimuat di latar.")
     yield
 
 

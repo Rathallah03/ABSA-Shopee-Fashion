@@ -1,11 +1,11 @@
 # Demo Interaktif ABSA Ulasan Fesyen Shopee (3 Model Ensemble 5-Fold)
 
-Aplikasi demo offline ini membandingkan 3 model secara berdampingan pada 6 aspek produk (`kualitas`, `bahan`, `ukuran`, `desain`, `warna`, `kenyamanan`):
+Aplikasi demo ini membandingkan 3 model secara berdampingan pada 6 aspek produk (`kualitas`, `bahan`, `ukuran`, `desain`, `warna`, `kenyamanan`):
 1. **IndoBERTweet (Model Utama)**, 110,6 juta parameter, Ensemble 5-Fold (Gold Macro-F1: 0,7430)
 2. **IndoBERT (Pembanding)**, 124,5 juta parameter, Ensemble 5-Fold (Gold Macro-F1: 0,6983)
 3. **TF-IDF + Logistic Regression (Baseline)**, Ensemble 5-Fold (Gold Macro-F1: 0,6862)
 
-Seluruh inferensi berjalan 100% lokal dan offline menggunakan 10 checkpoint `fp16` di `../checkpoints/` serta aset offline di `demo/assets/`.
+Seluruh inferensi berjalan lokal di server menggunakan 10 checkpoint `fp16` di `../checkpoints/` serta aset lokal di `demo/assets/`, tanpa memanggil API eksternal.
 
 ## Prasyarat Folder
 
@@ -23,7 +23,7 @@ Pastikan struktur direktori proyek utuh:
 cd "/home/rathaii/Downloads/Shopee Fashion Reviews"
 /home/rathaii/AI/ai-env/bin/python demo/server.py
 ```
-*(Seluruh aset frontend di `demo/web/dist/` dan font sudah dibundel lokal, sehingga tetap 100% offline dari 1 perintah.)*
+*(Seluruh aset frontend di `demo/web/dist/` dan font sudah dibundel lokal, sehingga bisa dijalankan dari 1 perintah tanpa mengunduh apa pun lagi.)*
 
 ### Versi Gradio (Fallback)
 ```bash

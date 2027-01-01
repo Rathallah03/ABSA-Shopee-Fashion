@@ -75,16 +75,27 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/health")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: HealthResponse | null) => {
-        if (!cancelled && data) setHealth(data);
-      })
-      .catch(() => {
-        // Fallback preset tetap tersedia jika health check belum merespons
-      });
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const loadHealth = () => {
+      fetch("/api/health")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: HealthResponse | null) => {
+          if (cancelled || !data) return;
+          setHealth(data);
+          if (data.status === "ready" && timer) {
+            clearInterval(timer);
+            timer = undefined;
+          }
+        })
+        .catch(() => {
+          // Fallback preset tetap tersedia jika health check belum merespons
+        });
+    };
+    timer = setInterval(loadHealth, 5000);
+    loadHealth();
     return () => {
       cancelled = true;
+      if (timer) clearInterval(timer);
     };
   }, []);
 
@@ -181,7 +192,7 @@ export default function App() {
                 Analisis Sentimen Berbasis Aspek Ulasan Fesyen Shopee
               </h1>
               <p className="mt-1.5 text-[14px] text-[var(--text-secondary)]">
-                Perbandingan 3 model Ensemble 5-Fold (TF-IDF + LogReg, IndoBERT 124,5M, IndoBERTweet) pada 6 aspek produk, berjalan 100% offline.
+                Perbandingan 3 model Ensemble 5-Fold (TF-IDF + LogReg, IndoBERT 124,5M, IndoBERTweet) pada 6 aspek produk. Inferensi berjalan lokal di server, tanpa API eksternal.
               </p>
             </div>
 
@@ -191,7 +202,7 @@ export default function App() {
                 tone={health?.status === "ready" ? "success" : "neutral"}
                 icon={<HugeiconsIcon icon={CpuIcon} size={14} strokeWidth={1.75} aria-hidden="true" />}
               >
-                {health?.status === "ready" ? `Offline · ${shortDevice}` : "Menghubungkan..."}
+                {health?.status === "ready" ? `Lokal · ${shortDevice}` : "Menghubungkan..."}
               </Badge>
               <ThemeSwitch
                 theme={theme}

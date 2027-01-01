@@ -756,7 +756,7 @@ def build_demo() -> gr.Blocks:
             """
             <header class="absa-header">
               <h1>Analisis Sentimen Berbasis Aspek Ulasan Fesyen Shopee</h1>
-              <p>Perbandingan 3 model Ensemble 5-Fold (IndoBERTweet, IndoBERT 124,5M, TF-IDF + LogReg) pada 6 aspek produk. Input hanya teks ulasan, berjalan 100% offline.</p>
+              <p>Perbandingan 3 model Ensemble 5-Fold (IndoBERTweet, IndoBERT 124,5M, TF-IDF + LogReg) pada 6 aspek produk. Inferensi berjalan lokal di server, tanpa API eksternal.</p>
             </header>
             """
         )
