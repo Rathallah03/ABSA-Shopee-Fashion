@@ -4,6 +4,8 @@ Analisis Sentimen Berbasis Aspek (ABSA) ulasan fesyen Shopee: perbandingan TF-ID
 
 Proyek ini disusun untuk **I-Smile Research Presentation 2027** (sub-topik NLP — Sentiment Analysis). Judul disetujui tanpa revisi pada 28 Desember 2026.
 
+**Demo live:** https://huggingface.co/spaces/Rathallah/ABSA-Shopee-Fashion — ketik ulasan apa pun dan lihat prediksi ketiga model secara berdampingan.
+
 ## Ringkasan
 
 - **Data:** 6.158 ulasan fesyen Shopee berlabel, 6 aspek — kualitas, bahan, ukuran, desain, warna, kenyamanan. Label netral berarti aspek tersebut tidak disebut dalam ulasan.
@@ -42,9 +44,11 @@ ABSA-Shopee-Fashion/
 │   └── fase-4-evaluasi-final-gold.ipynb
 ├── demo/
 │   ├── app.py                         # Aplikasi demo Gradio (IndoBERTweet 5-fold Ensemble sebagai model utama)
+│   ├── server.py                      # Backend FastAPI + host UI React (dipakai demo live)
 │   ├── requirements.txt
 │   ├── prepare_offline_assets.py
 │   ├── README.md
+│   ├── web/                           # Frontend React (Editorial UI) — sumber; dist/ dibangun via npm run build
 │   └── assets/
 │       ├── indobert_meta/             # config + tokenizer IndoBERT
 │       └── indoberttweet_meta/        # config + tokenizer IndoBERTweet
@@ -60,15 +64,27 @@ ABSA-Shopee-Fashion/
 
 ## Demo
 
-Demo Gradio berjalan lokal dan menampilkan prediksi 6 aspek dari ketiga model secara berdampingan:
+Demo live di Hugging Face Spaces (FastAPI + React, dengan Gradio di `/gradio` sebagai fallback) menampilkan prediksi 6 aspek dari ketiga model secara berdampingan: https://huggingface.co/spaces/Rathallah/ABSA-Shopee-Fashion
+
+Jalankan lokal (butuh checkpoint model, lihat bawah):
 
 ```bash
 cd demo
 pip install -r requirements.txt
+python server.py        # UI React di http://127.0.0.1:7860, Gradio di /gradio
+# atau versi Gradio saja:
 python app.py
 ```
 
-Checkpoint model (10 file `.pt`, total 2,24 GB) tidak disimpan di repo ini karena batas ukuran GitHub — checkpoint tersedia di Kaggle Output dan dipakai demo saat berjalan. Slide presentasi (12 slide) diserahkan terpisah melalui LMS I-Smile.
+Bangun frontend React dari sumber (butuh Node.js):
+
+```bash
+cd demo/web
+npm install
+npm run build           # hasil di demo/web/dist/
+```
+
+Checkpoint model (10 file `.pt`, total 2,24 GB) tidak disimpan di repo ini karena batas ukuran GitHub — checkpoint tersedia di Kaggle Output dan di [repo Model Hugging Face](https://huggingface.co/Rathallah/ABSA-Shopee-Fashion-Checkpoints), dan dipakai demo saat berjalan. Slide presentasi (12 slide) diserahkan terpisah melalui LMS I-Smile.
 
 ## Catatan
 
