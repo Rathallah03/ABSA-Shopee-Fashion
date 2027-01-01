@@ -89,7 +89,7 @@ export function Badge({ tone = "neutral", size = "md", icon, dot = false, color,
   const mark = icon ? styles.withIcon : dot ? styles.withDot : undefined;
   const classes = [color ? "v2-status" : "v2-badge", styles.badge, styles[tone], color ? styles[color] : undefined, styles[size], mark, outline ? styles.outline : undefined, pill ? styles.pill : undefined, className].filter(Boolean).join(" ");
   // The pill follows its content: text and icon swap in place while the width springs to the new size.
-  return <span data-variant={variant} data-tone={color ? undefined : ({ neutral: "neutral", info: "blue", success: "green", warning: "amber", danger: "red" })[tone]} {...props} className={classes}>
+  return <span data-variant={variant} data-tone={color ? undefined : ({ neutral: "neutral", info: "blue", success: "success", warning: "amber", danger: "danger" })[tone]} {...props} className={classes}>
     <motion.span ref={body} className={styles.body} style={{ width }}>
       <span ref={content} className={styles.content}>
         {!icon && dot ? <span className={styles.icon} aria-hidden="true"><span className={styles.dot} /></span> : null}
