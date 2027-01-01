@@ -1,0 +1,229 @@
+@import "tailwindcss";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/newsreader/400.css";
+@import "@fontsource/newsreader/500.css";
+@import "@fontsource/newsreader/600.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  /* Editorial Research Light Palette */
+  --background: #f7f5f0;
+  --foreground: #18202b;
+  --surface: #ffffff;
+  --surface-muted: #efece5;
+  --surface-subtle: #fbfaf7;
+  --border: #d9d5cc;
+  --border-strong: #c4bfb4;
+
+  --text-secondary: #4a5464;
+  --text-muted: #646e7d;
+
+  /* Deliberate Terracotta Accent */
+  --accent: #b83b12;
+  --accent-hover: #962e0d;
+  --accent-foreground: #ffffff;
+  --accent-soft: #fdf2ed;
+  --accent-border: #efc9ba;
+  --link-accent: #9e310e;
+
+  /* Semantic Sentiment Status Tokens */
+  --success: #15803d;
+  --success-ink: #14532d;
+  --success-soft: #dcfce7;
+  --danger: #b91c1c;
+  --danger-ink: #7f1d1d;
+  --danger-soft: #fee2e2;
+  --warning: #b45309;
+  --warning-soft: #fef3c7;
+  --info: #1d4ed8;
+  --neutral-bar: #94a3b8;
+
+  /* Categorical tones required by Arc Badge */
+  --tone-teal: #0f766e;
+  --tone-sky: #0369a1;
+  --tone-orchid: #a21caf;
+  --tone-violet: #6d28d9;
+  --tone-rose: #be123c;
+  --tone-amber: #b45309;
+
+  /* Arc v2 Badge defaults */
+  --v2-bg: var(--surface-muted);
+  --v2-border: var(--border);
+  --v2-ink: var(--text-secondary);
+  --v2-text-caption: 12px;
+  --v2-text-label: 13px;
+
+  /* Typography & Scale */
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --leading-body: 1.5;
+
+  /* Spacing & Controls */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --control-height-sm: 32px;
+  --control-height-md: 38px;
+  --control-height-lg: 44px;
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-pill: 9999px;
+
+  /* Motion & Elevation */
+  --duration-instant: 80ms;
+  --duration-fast: 150ms;
+  --duration-standard: 220ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --shadow-resting: 0 1px 2px rgba(24, 32, 43, 0.05);
+  --shadow-card: 0 1px 3px rgba(24, 32, 43, 0.04), 0 6px 20px rgba(24, 32, 43, 0.03);
+}
+
+:root[data-theme="dark"] {
+  --background: #111317;
+  --foreground: #f2f4f8;
+  --surface: #181c22;
+  --surface-muted: #222730;
+  --surface-subtle: #14181e;
+  --border: #2e3440;
+  --border-strong: #3d4554;
+
+  --text-secondary: #a8b1c0;
+  --text-muted: #8b95a5;
+
+  --accent: #e06138;
+  --accent-hover: #ec744d;
+  --accent-foreground: #ffffff;
+  --accent-soft: #2a1a15;
+  --accent-border: #633322;
+  --link-accent: #f0835e;
+
+  --success: #4ade80;
+  --success-ink: #86efac;
+  --success-soft: rgba(22, 163, 74, 0.18);
+  --danger: #f87171;
+  --danger-ink: #fca5a5;
+  --danger-soft: rgba(220, 38, 38, 0.2);
+  --warning: #fbbf24;
+  --warning-soft: rgba(217, 119, 6, 0.2);
+  --info: #60a5fa;
+  --neutral-bar: #64748b;
+
+  --v2-bg: #222730;
+  --v2-border: #323946;
+  --v2-ink: #c6cdd9;
+
+  --shadow-resting: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.28);
+}
+
+/* Arc Badge v2 tone tokens */
+[data-tone="success"] {
+  --v2-bg: var(--success-soft);
+  --v2-border: color-mix(in oklab, var(--success) 24%, transparent);
+  --v2-ink: var(--success-ink);
+}
+
+[data-tone="danger"] {
+  --v2-bg: var(--danger-soft);
+  --v2-border: color-mix(in oklab, var(--danger) 24%, transparent);
+  --v2-ink: var(--danger-ink);
+}
+
+[data-tone="warning"] {
+  --v2-bg: var(--warning-soft);
+  --v2-border: color-mix(in oklab, var(--warning) 28%, transparent);
+  --v2-ink: var(--warning);
+}
+
+[data-tone="neutral"] {
+  --v2-bg: var(--surface-muted);
+  --v2-border: var(--border);
+  --v2-ink: var(--text-secondary);
+}
+
+[data-tone="amber"] {
+  --v2-bg: var(--accent-soft);
+  --v2-border: var(--accent-border);
+  --v2-ink: var(--link-accent);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    line-height: var(--leading-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="switch"] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: var(--focus-outline-offset, 2px);
+  }
+}
+
+/* Shimmer text helper for beUI TextShimmer */
+@keyframes shimmer-sweep {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+
+.editorial-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.editorial-card-primary {
+  background-color: var(--surface);
+  border: 1px solid var(--accent-border);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
